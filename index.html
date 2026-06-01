@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>退職挨拶文ビルダ — アプリ工場 #211</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; }
+  textarea:focus, input:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(167,139,250,0.35); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.35s ease both; }
+  @keyframes shimmer { 0%,100%{opacity:1} 50%{opacity:.6} }
+  .copy-btn:active { transform: scale(0.96); }
+</style>
+</head>
+<body class="bg-gradient-to-br from-violet-50 via-purple-50 to-pink-50 min-h-screen">
+
+<header class="bg-gradient-to-r from-violet-600 via-purple-600 to-pink-500 text-white shadow-xl">
+  <div class="max-w-4xl mx-auto px-6 py-12">
+    <div class="flex items-center gap-3 mb-3">
+      <span class="text-4xl">🌸</span>
+      <span class="text-sm bg-white/20 px-3 py-1 rounded-full font-medium">アプリ工場 #211</span>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold mb-3">退職挨拶文ビルダ</h1>
+    <p class="text-violet-100 text-lg">シーン・条件に合わせた退職挨拶文を一発生成。編集してコピー。</p>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-6 py-10 space-y-8">
+
+  <!-- 入力フォーム -->
+  <section class="bg-white rounded-2xl shadow-lg p-6 md:p-8" aria-labelledby="form-heading">
+    <h2 id="form-heading" class="text-xl font-bold text-slate-700 mb-6">📝 基本情報を入力</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div>
+        <label for="name" class="block text-sm font-semibold text-slate-600 mb-1">氏名 <span class="text-pink-500">*</span></label>
+        <input id="name" type="text" placeholder="山田 太郎" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl transition" />
+      </div>
+      <div>
+        <label for="dept" class="block text-sm font-semibold text-slate-600 mb-1">部署</label>
+        <input id="dept" type="text" placeholder="営業部 第一課" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl transition" />
+      </div>
+      <div>
+        <label for="years" class="block text-sm font-semibold text-slate-600 mb-1">在籍年数</label>
+        <input id="years" type="number" min="1" max="50" value="5" placeholder="5" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl transition" />
+      </div>
+      <div>
+        <label for="retireDate" class="block text-sm font-semibold text-slate-600 mb-1">退職日</label>
+        <input id="retireDate" type="date" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl transition" />
+      </div>
+      <div class="md:col-span-2">
+        <label for="nextPlan" class="block text-sm font-semibold text-slate-600 mb-1">次の方針</label>
+        <select id="nextPlan" class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl transition bg-white">
+          <option value="none">言わない（理由に触れない）</option>
+          <option value="転職">転職</option>
+          <option value="独立">独立・起業</option>
+          <option value="家庭">家庭の事情</option>
+          <option value="未定">まだ未定</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <p class="text-sm font-semibold text-slate-600 mb-3">シーンを選択</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3" role="group" aria-label="シーン選択">
+        <button onclick="setScene('社内メール')" id="btn-社内メール" class="scene-btn px-3 py-2.5 rounded-xl border-2 border-violet-200 text-sm font-medium hover:bg-violet-50 transition text-violet-700">📧 社内メール</button>
+        <button onclick="setScene('取引先メール')" id="btn-取引先メール" class="scene-btn px-3 py-2.5 rounded-xl border-2 border-violet-200 text-sm font-medium hover:bg-violet-50 transition text-violet-700">💼 取引先メール</button>
+        <button onclick="setScene('スピーチ')" id="btn-スピーチ" class="scene-btn px-3 py-2.5 rounded-xl border-2 border-violet-200 text-sm font-medium hover:bg-violet-50 transition text-violet-700">🎤 スピーチ原稿</button>
+        <button onclick="setScene('寄せ書き')" id="btn-寄せ書き" class="scene-btn px-3 py-2.5 rounded-xl border-2 border-violet-200 text-sm font-medium hover:bg-violet-50 transition text-violet-700">✍️ 寄せ書き</button>
+      </div>
+    </div>
+
+    <button onclick="generate()" class="mt-6 w-full bg-gradient-to-r from-violet-600 to-pink-500 hover:from-violet-700 hover:to-pink-600 text-white font-bold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition text-lg">
+      🌸 挨拶文を生成
+    </button>
+  </section>
+
+  <!-- 出力 -->
+  <section id="outputSection" class="hidden bg-white rounded-2xl shadow-lg p-6 md:p-8 fade-in" aria-labelledby="output-heading">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="output-heading" class="text-xl font-bold text-slate-700">✨ 生成された挨拶文</h2>
+      <span id="sceneLabel" class="text-sm bg-violet-100 text-violet-700 px-3 py-1 rounded-full font-medium"></span>
+    </div>
+    <textarea id="outputText" aria-label="生成された挨拶文（編集可）" class="w-full h-64 p-4 border-2 border-violet-200 rounded-xl text-slate-800 text-base leading-relaxed resize-y transition"></textarea>
+    <div class="flex items-center gap-3 mt-4">
+      <button onclick="copyText()" class="copy-btn bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-xl font-semibold transition flex items-center gap-2">
+        📋 コピー
+      </button>
+      <button onclick="saveHistory()" class="bg-pink-500 hover:bg-pink-600 text-white px-5 py-2.5 rounded-xl font-semibold transition flex items-center gap-2">
+        💾 履歴に保存
+      </button>
+      <span id="copyMsg" class="text-sm text-green-600 font-medium hidden">✅ コピーしました</span>
+      <span id="saveMsg" class="text-sm text-green-600 font-medium hidden">✅ 保存しました</span>
+    </div>
+  </section>
+
+  <!-- 履歴 -->
+  <section id="historySection" class="bg-white rounded-2xl shadow-lg p-6 md:p-8" aria-labelledby="history-heading">
+    <h2 id="history-heading" class="text-xl font-bold text-slate-700 mb-4">📚 最近作った3件</h2>
+    <div id="historyList" class="space-y-4">
+      <p id="emptyHistory" class="text-slate-400 text-sm">まだ保存された挨拶文はありません。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="text-center py-8 text-slate-400 text-sm">アプリ工場 #211 — 退職挨拶文ビルダ | MIT License</footer>
+
+<script>
+const STORAGE_KEY = 'app-factory-retirement-greeting-builder-v1';
+let currentScene = '社内メール';
+
+function setScene(scene) {
+  currentScene = scene;
+  document.querySelectorAll('.scene-btn').forEach(b => {
+    b.classList.remove('bg-violet-600','text-white','border-violet-600');
+    b.classList.add('border-violet-200','text-violet-700');
+  });
+  const btn = document.getElementById('btn-' + scene);
+  if(btn) {
+    btn.classList.add('bg-violet-600','text-white','border-violet-600');
+    btn.classList.remove('border-violet-200','text-violet-700');
+  }
+}
+
+function getNextPlanText(plan) {
+  const map = {
+    '転職': '新しい環境でのチャレンジ',
+    '独立': '独立・起業という新たな道',
+    '家庭': '家庭の事情による',
+    '未定': 'まだ次のことは未定ですが',
+    'none': ''
+  };
+  return map[plan] || '';
+}
+
+function generate() {
+  const name = document.getElementById('name').value.trim() || '（氏名）';
+  const dept = document.getElementById('dept').value.trim();
+  const years = document.getElementById('years').value || '○';
+  const retireDate = document.getElementById('retireDate').value;
+  const nextPlan = document.getElementById('nextPlan').value;
+  const nextText = getNextPlanText(nextPlan);
+
+  const dateStr = retireDate ? new Date(retireDate).toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric'}) : '○月○日';
+  const deptStr = dept ? `${dept}の` : '';
+
+  let text = '';
+
+  if(currentScene === '社内メール') {
+    text = `件名：退職のご挨拶
+
+皆さま
+
+お世話になっております。${deptStr}${name}です。
+
+このたび、${dateStr}をもちまして退職することになりました。`;
+    if(nextPlan !== 'none' && nextText) text += `\n${nextText}に向けて歩み始めることにいたしました。`;
+    text += `\n\n${years}年間、皆さまには大変お世話になりました。仕事を通じてたくさんのことを学ばせていただき、本当に感謝しております。
+
+いただいたご縁を大切に、今後もそれぞれの立場でお互いに頑張っていきましょう。
+
+長い間、ありがとうございました。
+
+${name}`;
+  } else if(currentScene === '取引先メール') {
+    text = `件名：退職のご挨拶
+
+〇〇株式会社
+〇〇部 〇〇様
+
+平素より大変お世話になっております。
+〇〇株式会社 ${deptStr}${name}でございます。
+
+このたび、${dateStr}をもちまして退職することとなりましたため、ご挨拶を申し上げます。`;
+    if(nextPlan !== 'none' && nextText) text += `\n${nextText}に進むこととなりました。`;
+    text += `\n\n在職中は格別のご高配を賜り、誠にありがとうございました。皆さまとのお取引・ご縁は、私にとって大変貴重な経験でございます。
+
+私の後任については、改めて担当よりご連絡いたしますので、引き続きご指導のほどよろしくお願い申し上げます。
+
+まずは書中をもってご挨拶まで。
+
+敬具
+
+${name}`;
+  } else if(currentScene === 'スピーチ') {
+    text = `本日はお時間をいただき、ありがとうございます。${deptStr}${name}です。
+
+${dateStr}をもちまして、${years}年間お世話になったこの会社を退職することになりました。`;
+    if(nextPlan !== 'none' && nextText) text += `\n${nextText}のため、新しい一歩を踏み出します。`;
+    text += `\n\n振り返れば、${years}年間、本当に様々な経験をさせていただきました。時には壁にぶつかり、それでも皆さんに助けていただいて乗り越えてこられました。
+
+皆さんとともに働けたことは、私の大きな財産です。本当にありがとうございました。
+
+これからも皆さんのご活躍をお祈り申し上げます。どうか、お体に気をつけてください。
+
+ありがとうございました。`;
+  } else if(currentScene === '寄せ書き') {
+    text = `${years}年間、本当にお世話になりました！✨
+
+${dept ? dept + 'で' : ''}一緒に働いた日々は、私の宝物です。`;
+    if(nextPlan !== 'none' && nextText) text += `\n${nextText}でも頑張ります。`;
+    text += `\n\n笑ったこと、悩んだこと、乗り越えたこと、全部忘れません。\n皆さんのことをいつまでも応援しています🌸\n\nまたいつか会いましょう。\n${name}`;
+  }
+
+  document.getElementById('outputText').value = text;
+  document.getElementById('sceneLabel').textContent = currentScene;
+  document.getElementById('outputSection').classList.remove('hidden');
+  document.getElementById('outputSection').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function copyText() {
+  const t = document.getElementById('outputText').value;
+  navigator.clipboard.writeText(t).then(() => {
+    const msg = document.getElementById('copyMsg');
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 2000);
+  });
+}
+
+function saveHistory() {
+  const data = loadData();
+  const entry = {
+    scene: currentScene,
+    name: document.getElementById('name').value.trim() || '（氏名）',
+    text: document.getElementById('outputText').value,
+    savedAt: new Date().toLocaleString('ja-JP')
+  };
+  data.history = [entry, ...(data.history || [])].slice(0, 3);
+  saveData(data);
+  renderHistory(data.history);
+  const msg = document.getElementById('saveMsg');
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 2000);
+}
+
+function renderHistory(history) {
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('emptyHistory');
+  if(!history || history.length === 0) {
+    empty.classList.remove('hidden');
+    list.innerHTML = '<p id="emptyHistory" class="text-slate-400 text-sm">まだ保存された挨拶文はありません。</p>';
+    return;
+  }
+  empty && (empty.style.display='none');
+  list.innerHTML = history.map((h, i) => `
+    <div class="border border-violet-100 rounded-xl p-4 bg-violet-50 fade-in">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-bold text-violet-700">${h.scene} — ${h.name}</span>
+        <span class="text-xs text-slate-400">${h.savedAt}</span>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap line-clamp-3">${h.text.slice(0,120)}${h.text.length>120?'…':''}</p>
+      <button onclick="loadHistory(${i})" class="mt-2 text-xs text-violet-600 hover:underline">編集エリアに読み込む</button>
+    </div>
+  `).join('');
+}
+
+function loadHistory(i) {
+  const data = loadData();
+  const h = data.history[i];
+  if(!h) return;
+  document.getElementById('outputText').value = h.text;
+  document.getElementById('sceneLabel').textContent = h.scene;
+  document.getElementById('outputSection').classList.remove('hidden');
+  setScene(h.scene);
+}
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveData(d) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+}
+
+// 初期化
+(function init() {
+  setScene('社内メール');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('retireDate').value = today;
+  const data = loadData();
+  renderHistory(data.history || []);
+})();
+</script>
+</body>
+</html>
